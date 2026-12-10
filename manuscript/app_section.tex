@@ -1,0 +1,67 @@
+\subsection{Application to political violence in Nigeria}\label{sec:app}
+
+\paragraph{Fitted model.} Table~\ref{tab:coef} gives the estimates. The own-lag coefficient is $\hat\beta_1=\bOne$ (SE \bOneSE), so in a busy state one extra event this month adds about \bOne{} expected events next month directly. The network coefficient is $\hat\beta_2=\bTwo$ (SE \bTwoSE, $z=\zNet$): an extra event in every neighbouring state adds \bTwo{} expected events, and an extra event in one of $k$ neighbours adds $\bTwo/k$. The feedback coefficient is $\hat\beta_3=\bThree$ (SE \bThreeSE), and the persistence $\hat\rho=\pers$ is well inside the region of Proposition~\ref{prop:contraction}. With $\hat\phi=\phiHat$, the second-moment condition of Proposition~\ref{prop:moments} also holds ($\hat\rho_2=\rhoTwo$). Months of the rainy season have fewer events ($\hat\gamma_1=\gRain$, $z=\zRain$), a negative effect that an identity-link model could not represent without restrictions. The election months show no clear change ($p=\pElec$).
+
+\begin{table}[t]
+\centering
+\caption{Estimates (sandwich standard errors) for the TSNB-NAR and the log-linear network autoregression with the same state intercepts, state trends and calendar covariates, February 2018 to November 2026 ($N=\Nst$, $T=\Tfull$). For the log-linear model the lagged counts enter as $\log(1+Y)$, so its coefficients are on a different scale.}
+\label{tab:coef}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{TSNB-NAR} & \multicolumn{2}{c}{Log-linear NAR} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Parameter & Estimate & (SE) & Estimate & (SE) \\
+\otoprule
+\input{tab_coef.tex}
+\end{tabular}
+\end{table}
+
+\paragraph{Trends.} Thirteen states have trend slopes significantly above zero at the 5\% level (\upStates), and \nUpNorth{} of them are in the north; only \downStates{} has a significant negative slope (Figure~\ref{fig:maps}a). The steepest rises are in \topSlopeA{} and \topSlopeB, whose linear predictors rose by \topSlopeAval{} and \topSlopeBval{} events per month over the sample. A Wald test rejects a common slope for all states ($\chi^2_{\waldSlopeDf}=\waldSlope$, $p<0.001$). When a common trend is imposed, the persistence rises from \pers{} to \persC, close to the boundary of stationarity: the dynamics then have to absorb growth that differs from state to state.
+
+\paragraph{Sensitivity to the shape of the trends.} Linear trends over nine years are a strong assumption. Letting each state's trend change slope in June 2022, which adds 37 parameters, lowers the AIC by \hingeAicDiff{} but raises the BIC by \hingeBicDiff, and the bends are jointly significant ($\chi^2_{37}=\hingeWald$, $p\hingeWaldP$). The network coefficient hardly moves (\hingeBTwo, SE \hingeBTwoSE), while the feedback coefficient falls to \hingeBThree{} and the persistence to \hingePers. Part of what the linear-trend model attributes to persistence is therefore growth that changed pace during the sample. The split-panel jackknife points the other way, giving a persistence of \spjPers, outside the stationary region. Each half-sample fit lets the trends bend as well, so the feedback coefficient drops to \halfBThreeA{} and \halfBThreeB{} in the two halves, and the jackknife reads this drop as small-sample bias. We keep the linear-trend fit as the main model because it is simpler and preferred by the BIC, and we read its persistence with this sensitivity in mind.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig3_maps.png}
+\caption{(a) Estimated trend slopes $\hat\delta_i$ on the scale of the linear predictor (events per month, change over February 2018 to November 2026); states outlined in black have $|\hat\delta_i/\mathrm{SE}|>1.96$. (b) Share of the linearised 12-month response to one extra event in a state that falls in other states, with link slopes fixed at their November 2026 values.}
+\label{fig:maps}
+\end{figure}
+
+\paragraph{The softplus link.} The link matters in the quiet states. Across all state-months the fitted link slope $s_c'(\hat\eta_{i,t})$ has a median of \linkMed{} but a 10th percentile of \linkQten, and the linear predictor is negative in \shareEtaNeg\% of state-months, where an identity link would give a negative mean. The choice $c=1$ gave the smallest AIC on the grid $c\in\{0.25,0.5,1,2,4,8\}$; the AIC was larger by \cAicHalf{} for $c=0.5$, by \cAicTwo{} for $c=2$ and by \cAicEight{} for $c=8$. Larger values of $c$ move the model towards a smooth exponential-like curve near zero and raise the network coefficient from \cBtwoLo{} ($c=0.25$) to \cBtwoHi{} ($c=8$) and the persistence from \cPersLo{} to \cPersHi.
+
+\paragraph{Model comparison and forecasts.} Table~\ref{tab:models} compares the six models. The TSNB-NAR has the smallest AIC, \aicGain{} below the log-linear model with the same deterministic terms. The common-trend version has the smallest BIC because it has 36 fewer parameters, at the cost of the near-unit-root persistence noted above. In the 12-month hold-out the TSNB-NAR had a mean log score of \fcLogs{} and a mean ranked probability score of \fcRps, against \fcLogsLN{} and \fcRpsLN{} for the log-linear model, and its mean absolute error was \fcMae{} against \fcMaeLN. The differences are small and the Diebold-Mariano test on the monthly log scores does not separate the two models ($p=\dmLN$). Dropping the feedback term worsened every score ($p\dmX$), dropping the network term worsened the log score in \winsAR{} of the 12 months ($p=\dmAR$), and the static negative binomial regression was clearly worse ($p\dmGLM$). The common-trend version forecast about as well as the full model over these twelve months. The negative binomial distribution matters: with the same means, a Poisson predictive distribution would have raised the mean log score of the TSNB-NAR from \fcLogs{} to \fcPoisLogs.
+
+\begin{table}[t]
+\centering
+\caption{In-sample fit (February 2018 to November 2026) and one-step forecasts for December 2025 to November 2026 ($\nForecast$ state-months). $k$: number of parameters including $\phi$; $\hat\rho$: persistence; LogS: mean log score; RPS: mean ranked probability score; MAE: mean absolute error; Cov: coverage of 90\% prediction intervals (\%); DM $p$: one-sided Diebold-Mariano $p$-value for the hypothesis that the TSNB-NAR has the lower expected log score. Lower is better for AIC, BIC, LogS, RPS and MAE.}
+\label{tab:models}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Model & $k$ & $\hat\rho$ & AIC & BIC & LogS & RPS & MAE & Cov & DM $p$ \\
+\otoprule
+\input{tab_models.tex}
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:fit} shows the fitted means and the hold-out forecasts for four states with different histories. The model follows the slow rise in Borno, the jump in Zamfara in 2025 and the late surge in Plateau, and in Delta, where counts are lower, it tracks the level without chasing every spike. The hold-out intervals are wide, which reflects both the overdispersion and the uncertainty about next month's count in states where violence comes in bursts.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig2_fit.png}
+\caption{Observed monthly events (dots), TSNB-NAR one-step fitted means for February 2018 to November 2025, and expanding-window one-step forecasts with 90\% prediction intervals for December 2025 to November 2026 (shaded), with the log-linear NAR forecasts for comparison, in four states.}
+\label{fig:fit}
+\end{figure}
+
+\paragraph{Diagnostics.} The non-randomised PIT histograms (Figure~\ref{fig:pit}) are close to uniform for both dynamic models, with a mild hump in the middle that the static model shares. The predictive distributions are therefore slightly too wide, which is consistent with the 90\% intervals covering \fcCov\% of hold-out counts. A single dispersion parameter for all states is the likely cause: it has to accommodate the burstiest states and is then too generous for the steadier ones. The lag-one autocorrelation of the Pearson residuals averages \acfMean{} across states (range \acfMin{} to \acfMax), so the dynamics are captured. Moran's $I$ of the residuals averages \moranResid{} per month against \moranLogY{} for the log counts, but it is significant at the 5\% level (permutation test, 499 draws) in \moranSig\% of months, so some contemporaneous dependence between neighbours remains. The sandwich standard errors, which sum the score over states within a month, allow for it.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig4_pit.png}
+\caption{Non-randomised PIT histograms (10 bins) for three models fitted to February 2018 to November 2026; the dashed line marks a uniform distribution.}
+\label{fig:pit}
+\end{figure}
+
+\paragraph{Spillovers.} The linearised responses give the expected number of extra events, summed over all states and the following twelve months, that one extra event in a given state generates. The total ranges from \respMin{} to \respMax{} events (median \respMed), with \respMaxState, which borders ten states, at the top. The share of the response that falls outside the originating state ranges from \spillMin\% (\spillMinState, which has one neighbour) to \spillMax\% (\spillMaxState), with a median of \spillMed\% (Figure~\ref{fig:maps}b). \spillMaxState{} is a quiet state surrounded by busy ones. The softplus link damps the response at home, where the link slope was \spillOwnSlope{} in November 2026, but not in its \spillNbrCount{} neighbours, where the slopes were all close to one. Busy states with many neighbours, such as Kogi and Kaduna, also pass on a large share.

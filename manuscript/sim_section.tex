@@ -1,0 +1,40 @@
+\subsection{Simulation study}\label{sec:sim}
+
+\paragraph{Design.} Data were generated from the TSNB-NAR fitted in Section~\ref{sec:app}, on the real 37-state network, with the fitted state intercepts and trends, the rainy-season effect, $\beta_1=\bOne$, $\beta_2=\bTwo$, $\beta_3=\bThree$ and $\phi=\phiHat$; the election indicator was left out. Each series starts in a January, uses $\tau_t=t/T$, and follows 200 burn-in months with the covariates of the first month. The simulated panels resemble the data, with \simMeanY{} events per state-month on average and \simZeros\% zeros. We used $T\in\{60,120,180\}$, that is five, ten and fifteen years of monthly data, in two scenarios: in scenario A all parameters take their fitted values (\simNSixty, \simNOneTwenty{} and \simNOneEighty{} replications for $T=60$, 120 and 180), and in scenario B the network coefficient is set to $\beta_2=0$ (\simRB{} replications per $T$) to check the size of the Wald test for the network term. Each data set was fitted from a single starting value, and all \simNfit{} fits converged. For the first \spjR{} replications of scenario A we also computed the split-panel jackknife (SPJ) of \citet{Dhaene2015}, $\tilde\theta=2\hat\theta-(\hat\theta_{(1)}+\hat\theta_{(2)})/2$, where $\hat\theta_{(1)}$ and $\hat\theta_{(2)}$ are the estimates from the first and second halves of the sample; its intervals use the full-sample sandwich standard errors.
+
+\paragraph{Results.} Table~\ref{tab:sim} reports the bias, root mean squared error and coverage of nominal 95\% Wald intervals for the four common parameters. The network coefficient and the rainy-season effect are close to unbiased at every $T$. The QMLE of the own-lag and feedback coefficients is biased towards zero at $T=60$ (\simBiasOneSixty{} and \simBiasThreeSixty{}), and the bias falls to \simBiasOneOneTwenty{} and \simBiasThreeOneTwenty{} at $T=120$ and \simBiasOneOneEighty{} and \simBiasThreeOneEighty{} at $T=180$, roughly in proportion to $1/T$. This is the incidental-parameter bias of dynamic panel models with unit-specific intercepts, here made larger by the unit-specific trends. The ratio of the mean sandwich standard error to the Monte Carlo standard deviation lies between \simRatioTwoSixty{} and \simRatioThreeSixty{} at $T=60$ and close to one at larger $T$, so the shortfall in coverage for $\beta_1$ (\simCovOneSixty\% at $T=60$, \simCovOneOneEighty\% at $T=180$) comes from the bias rather than from the standard errors. As a consequence the persistence has an average bias of \simPersBiasSixty{} at $T=60$ and \simPersBiasOneEighty{} at $T=180$, while the dispersion is estimated almost without bias. The intervals for the state intercepts and trends cover their true values \simAcovOneEighty\% and \simDcovOneEighty\% of the time at $T=180$.
+
+\paragraph{Split-panel jackknife.} The jackknife removes most of the bias once each half-sample is long enough. At $T=120$ and $T=180$ its bias for $\beta_1$ is \spjBiasOneOneTwenty{} and \spjBiasOneOneEighty, against \simBiasOneOneTwenty{} and \simBiasOneOneEighty{} for the QMLE, and the coverage for $\beta_1$ rises to \spjCovOneOneTwenty\% and \spjCovOneOneEighty\%. The correction is not free. The jackknife estimates vary more than the QMLE, so intervals built from the full-sample standard errors are too narrow for $\beta_2$ and $\beta_3$, and at $T=60$, where each half has only 30 months, the half-sample fits are so unstable that the jackknife overshoots ($\beta_1$ bias \spjBiasOneSixty, RMSE \spjRmseOneSixty{} against \simBiasOneSixty{} and \simRmseOneSixty{} for the QMLE). We therefore use the QMLE as the main estimator and the jackknife only as a check on the direction of the bias.
+
+\begin{table}[t]
+\centering
+\caption{Simulation results for scenario A: bias, root mean squared error (RMSE) and coverage (\%) of nominal 95\% Wald intervals for the QMLE and the split-panel jackknife (SPJ). $R$: number of replications.}
+\label{tab:sim}
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{rlr rrr rrr rrr rrr}
+\toprule
+ & & & \multicolumn{3}{c}{$\beta_1$} & \multicolumn{3}{c}{$\beta_2$} & \multicolumn{3}{c}{$\beta_3$} & \multicolumn{3}{c}{$\gamma_1$} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}\cmidrule(lr){13-15}
+$T$ & & $R$ & Bias & RMSE & Cov & Bias & RMSE & Cov & Bias & RMSE & Cov & Bias & RMSE & Cov \\
+\otoprule
+\input{tab_sim.tex}
+\end{tabular}
+\end{table}
+
+\paragraph{Size and power of the network test.} Table~\ref{tab:size} gives the rejection rates of the Wald test of $\beta_2=0$ at the 5\% level. Under scenario B the rejection rate is \simSizeSixty\%, \simSizeOneTwenty\% and \simSizeOneEighty\% for $T=60$, 120 and 180. The test is too liberal in the shortest series, where the sandwich standard error of $\hat\beta_2$ is about a tenth smaller than the Monte Carlo standard deviation, and close to its nominal level at $T=180$; with 100 replications the Monte Carlo standard error of these rates is about two percentage points. Under scenario A, where $\beta_2=\bTwo$, the test rejects in \simPowerSixty\%, \simPowerOneTwenty\% and \simPowerOneEighty\% of replications, so a network effect of the size found in the data is detected reliably.
+
+\begin{table}[t]
+\centering
+\caption{Rejection rates (\%) of the 5\% Wald test of $H_0:\beta_2=0$ when $\beta_2=0$ (scenario B, size) and when $\beta_2=\bTwo$ (scenario A, power).}
+\label{tab:size}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+ & \multicolumn{2}{c}{Scenario B} & \multicolumn{2}{c}{Scenario A} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$T$ & $R$ & Size & $R$ & Power \\
+\otoprule
+\input{tab_size.tex}
+\end{tabular}
+\end{table}

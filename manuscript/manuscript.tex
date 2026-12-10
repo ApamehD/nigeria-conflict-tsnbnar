@@ -1,0 +1,49 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%   Thailand Statistician: manuscript built on the journal template (templatethailstat.tex)   %%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[10pt, twoside]{article}
+\input{preamble.tex}
+%% numbers written by code/05_tables.py
+\input{numbers.tex}
+\input{simnumbers.tex}
+
+%%----------		start body	----------%%
+\begin{document}
+\thispagestyle{empty}
+%%
+%\logothailstat
+%\vskip2cm
+%%----------		title		----------%%
+\titlepaper{%
+A trending softplus negative binomial network autoregression \\
+for monthly political violence in Nigeria
+}	%%
+
+%%----------		name of the authors		----------%%
+\input{authors.tex}
+
+%%----------		abstract		----------%%
+\Abstract{\hspace*{12 pt}	%%
+\input{abstract.tex}
+}	%%
+
+%%----------		keywords		----------%%
+\vskip 5 pt
+\keywords{count time series, INGARCH, quasi-maximum likelihood, spatial spillover, armed conflict.}
+
+%%----------		contents		----------%%
+\input{intro.tex}
+\input{methods.tex}
+
+\section{Results}\label{sec:results}
+\input{sim_section.tex}
+\input{app_section.tex}
+
+\input{discussion.tex}
+
+\input{backmatter.tex}
+
+%%----------		References		----------%%
+\input{references.tex}
+
+\end{document}

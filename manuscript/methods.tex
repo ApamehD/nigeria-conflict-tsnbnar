@@ -1,0 +1,128 @@
+\section{Materials and Methods}\label{sec:methods}
+
+\subsection{Data}\label{sec:data}
+
+The counts come from ACLED's monthly aggregates of political-violence events for Nigeria, published on the Humanitarian Data Exchange at the level of local government areas. We summed them to the 36 states and the FCT for each month. In these files ACLED counts as political violence its battles, violence against civilians, and explosions and remote violence, together with the mob-violence events among riots. The analysis uses February 2018 to November 2026 ($T=\Tfull$ months), with January 2018 as the presample month that starts the recursion. The panel holds \totEvents{} events, a mean of \meanCount{} events per state-month against a variance of \varCount{}, and \zeroShare\% zero counts. State means range from \stMeanMin{} to \stMeanMax{} events per month, and the 19 northern states and the FCT account for \northShare\% of all events.
+
+Two states are neighbours if their boundaries in the OCHA common operational boundary dataset share at least three vertices after rounding coordinates to 0.001 degrees. This rule drops one point contact and gives \nEdges{} edges, with between \degMin{} and \degMax{} neighbours per state. We write $a_{ij}=1$ if states $i$ and $j$ are neighbours and $w_{ij}=a_{ij}/\sum_k a_{ik}$, so that $W=(w_{ij})$ is row-stochastic and $(WY)_i$ is the average count of state $i$'s neighbours. Figure~\ref{fig:data} shows the national total and the network.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig1_data.png}
+\caption{(a) Monthly political-violence events summed over the 36 states and the FCT, February 2018 to November 2026; the shaded months are the forecast hold-out. (b) Mean monthly events per state (log colour scale) and the adjacency network used in the model; edges join the centroids of neighbouring states.}
+\label{fig:data}
+\end{figure}
+
+\subsection{The TSNB-NAR model}\label{sec:model}
+
+Let $Y_{i,t}$ be the count of state $i=1,\dots,N$ in month $t=1,\dots,T$ and $\mathcal{F}_{t-1}$ the information up to month $t-1$. The TSNB-NAR model is
+\begin{align}
+Y_{i,t}\mid\mathcal{F}_{t-1} &\sim \mathrm{NB}(\lambda_{i,t},\phi), \qquad \lambda_{i,t}=s_c(\eta_{i,t}), \label{eq:model1}\\
+\eta_{i,t} &= \alpha_i+\delta_i\tau_t+\boldsymbol{\gamma}^{\top}\boldsymbol{z}_t+\beta_1 Y_{i,t-1}+\beta_2\sum_{j=1}^{N}w_{ij}Y_{j,t-1}+\beta_3\lambda_{i,t-1}, \label{eq:model2}
+\end{align}
+where $\mathrm{NB}(\lambda,\phi)$ has probability function $\Gamma(y+\phi)\{\Gamma(\phi)\,y!\}^{-1}\{\phi/(\phi+\lambda)\}^{\phi}\{\lambda/(\phi+\lambda)\}^{y}$, mean $\lambda$ and variance $\lambda+\lambda^2/\phi$, and
+\[
+s_c(x)=c\log\{1+\exp(x/c)\},\qquad c>0,
+\]
+is the softplus function. Counts of different states are taken to be conditionally independent given $\mathcal{F}_{t-1}$. In \eqref{eq:model2}, $\alpha_i$ is a state intercept, $\delta_i$ a state trend in rescaled time $\tau_t=t/T\in(0,1]$, and $\boldsymbol{z}_t$ holds common calendar covariates; here a rainy-season indicator for May to October and an indicator for the months of the 2019 and 2023 general and governorship elections (February and March of each year). The coefficient $\beta_1$ is the own-lag effect, $\beta_2$ the network effect and $\beta_3$ the feedback effect of the past mean. We fix $c=1$ as in \citet{Weiss2022} and examine other values in Section~\ref{sec:app}. With $N=37$ the model has $2N+5=79$ mean parameters plus $\phi$.
+
+The trend term distinguishes the model from the softplus network autoregression of \citet{Guo2024}. Setting $\delta_i=0$ for all $i$ gives time-invariant state levels; setting $\delta_i=\delta$ gives a common trend. Both are nested in \eqref{eq:model2} and can be tested by Wald tests.
+
+\subsection{Properties}\label{sec:props}
+
+The first lemma lists the properties of the link that the rest of the section uses. Its proof is elementary and omitted.
+
+\begin{lem}\label{lem:softplus}
+For $c>0$, $s_c$ is increasing and convex, $s_c'(x)=\{1+\exp(-x/c)\}^{-1}\in(0,1)$, so $|s_c(x)-s_c(x')|\le|x-x'|$, and
+\[
+\max(x,0)<s_c(x)\le\max(x,0)+c\log 2,\qquad \lim_{x\to\infty}\{s_c(x)-x\}=0 .
+\]
+As $c\to0$, $s_c(x)\to\max(x,0)$ uniformly in $x$.
+\end{lem}
+
+The lemma explains how the parameters are read. By the chain rule, the effect on this month's mean of one extra event last month in state $j$ is
+\begin{equation}\label{eq:me}
+\frac{\partial\lambda_{i,t}}{\partial Y_{j,t-1}}=s_c'(\eta_{i,t})\,\{\beta_1\mathbf{1}(i=j)+\beta_2w_{ij}\}.
+\end{equation}
+In a busy state $s_c'(\eta_{i,t})$ is close to one and the model behaves like the linear network autoregression, so $\beta_1$ and $\beta_2$ are numbers of expected events per past event. In a quiet state the same past event has a smaller effect, because $\lambda_{i,t}$ cannot fall below zero. No sign restriction is needed: $\alpha_i$, $\delta_i$ and $\boldsymbol\gamma$ may be negative, which is what allows falling trends and seasonal dips.
+
+For the probabilistic results we write the model through independent unit-rate Poisson processes $\{N_{i,t}(\cdot)\}$ and independent gamma variables $Z_{i,t}$ with shape and rate $\phi$, all independent of each other and of the starting values:
+\begin{equation}\label{eq:rep}
+Y_{i,t}=N_{i,t}\big(Z_{i,t}\lambda_{i,t}\big).
+\end{equation}
+Given $\lambda_{i,t}$, $Y_{i,t}$ is then a gamma mixture of Poisson variables, that is $\mathrm{NB}(\lambda_{i,t},\phi)$. Let $\kappa_{i,t}=\alpha_i+\delta_i\tau_t+\boldsymbol\gamma^\top\boldsymbol z_t$ denote the deterministic part of $\eta_{i,t}$ and $\rho=|\beta_1|+|\beta_2|+|\beta_3|$.
+
+\begin{prop}[Contraction]\label{prop:contraction}
+Let $(Y_t,\lambda_t)$ and $(Y_t',\lambda_t')$ be two solutions of \eqref{eq:model2} and \eqref{eq:rep} driven by the same $\{N_{i,t},Z_{i,t}\}$ and the same $\kappa_{i,t}$, started from integrable values $(Y_0,\lambda_0)$ and $(Y_0',\lambda_0')$. Then, with $\Delta_t=\max_i E|\lambda_{i,t}-\lambda'_{i,t}|$ and $\Delta_0^*=\max_i\max(E|\lambda_{i,0}-\lambda'_{i,0}|,E|Y_{i,0}-Y'_{i,0}|)$,
+\[
+\Delta_t\le\rho^{\,t}\,\Delta_0^*,\qquad \max_iE|Y_{i,t}-Y'_{i,t}|=\Delta_t\qquad(t\ge1).
+\]
+\end{prop}
+
+\begin{pf}
+For $0\le a\le b$, $N(b)-N(a)$ is Poisson with mean $b-a$, so $E|N(b)-N(a)|=|b-a|$. Since $N_{i,t}$ and $Z_{i,t}$ are independent of $\mathcal{F}_{t-1}$ and $E Z_{i,t}=1$, $E|Y_{i,t}-Y'_{i,t}|=E\{Z_{i,t}|\lambda_{i,t}-\lambda'_{i,t}|\}=E|\lambda_{i,t}-\lambda'_{i,t}|$. By Lemma~\ref{lem:softplus} and because the rows of $W$ sum to one,
+\[
+|\lambda_{i,t}-\lambda'_{i,t}|\le|\beta_1||Y_{i,t-1}-Y'_{i,t-1}|+|\beta_2|\sum_jw_{ij}|Y_{j,t-1}-Y'_{j,t-1}|+|\beta_3||\lambda_{i,t-1}-\lambda'_{i,t-1}| .
+\]
+Taking expectations and the maximum over $i$ gives $\Delta_1\le\rho\Delta_0^*$ and, using the first identity, $\Delta_t\le\rho\Delta_{t-1}$ for $t\ge2$.
+\end{pf}
+
+Two consequences follow. Suppose first that $\rho<1$ and $\kappa_{i,t}=\kappa_i$ does not depend on $t$, or is a strictly stationary, ergodic and bounded covariate process independent of the $\{N_{i,t},Z_{i,t}\}$. If the network is connected, $W$ has a left eigenvector $\pi$ with positive entries and $\pi^\top W=\pi^\top$, and the proof above goes through with $\max_i$ replaced by the weighted sum $\sum_i\pi_iE|\cdot|$. Unrolling the feedback, the mean is then a function of the infinite past of the counts whose Lipschitz coefficients, in the norm $\sum_i\pi_i|x_i|$, sum to $(|\beta_1|+|\beta_2|)/(1-|\beta_3|)<1$. This is the contraction condition for chains with infinite memory of \citet{Doukhan2008}, which gives a unique strictly stationary and ergodic solution with finite first moments. With the deterministic trends of \eqref{eq:model2} the process is not stationary, but the proposition still says that it forgets its starting values at the geometric rate $\rho^t$, whatever the signs of the coefficients. The condition does not involve $\phi$ or $c$.
+
+Moments require a slightly stronger condition that depends on the dispersion. For integer $r\ge1$ let $m_r(\phi)=\|Z_{i,t}\|_r=\{\prod_{k=1}^{r-1}(1+k/\phi)\}^{1/r}$, the $L_r$ norm of the gamma mixing variable; $m_1=1$ and $m_r$ increases with $r$ and decreases with $\phi$.
+
+\begin{prop}[Moments under bounded trends]\label{prop:moments}
+Suppose $|\kappa_{i,t}|\le K$ for all $i$ and $t$, $E\lambda_{i,0}^r<\infty$, $EY_{i,0}^r<\infty$ and
+\[
+\rho_r=(|\beta_1|+|\beta_2|)\,m_r(\phi)+|\beta_3|<1 .
+\]
+Then $\sup_{t}\max_iE\lambda_{i,t}^r<\infty$ and $\sup_t\max_iEY_{i,t}^r<\infty$. For $r=1$ and $t\ge1$, $\max_iE\lambda_{i,t}\le\rho^{t-1}\max_iE\lambda_{i,1}+(K+c\log2)/(1-\rho)$.
+\end{prop}
+
+\begin{pf}
+By Lemma~\ref{lem:softplus}, $0<\lambda_{i,t}\le|\eta_{i,t}|+c\log2\le K+c\log2+|\beta_1|Y_{i,t-1}+|\beta_2|(WY_{t-1})_i+|\beta_3|\lambda_{i,t-1}$. Write $u_t=\max_i\|\lambda_{i,t}\|_r$. By \eqref{eq:rep}, $\|Y_{i,t}\|_r\le\|Z_{i,t}\lambda_{i,t}\|_r+\|N_{i,t}(Z_{i,t}\lambda_{i,t})-Z_{i,t}\lambda_{i,t}\|_r$. The first term equals $m_r(\phi)\|\lambda_{i,t}\|_r$ by independence. The centred Poisson moments satisfy $E|N(\mu)-\mu|^r\le C_r(\mu+\mu^{r/2})$, so the second term is at most $C_r'(1+u_t^{1/2})$. Minkowski's inequality then gives $u_t\le K'+\rho_ru_{t-1}+C''u_{t-1}^{1/2}$, and since $\rho_r<1$ the sequence $u_t$ stays bounded. For $r=1$ the Poisson term vanishes in expectation, $E Y_{i,t}=E\lambda_{i,t}$, and the recursion is linear.
+\end{pf}
+
+At the estimates of Section~\ref{sec:app}, $\rho=\pers$ and $\rho_2=\rhoTwo$, so second moments are bounded uniformly in time.
+
+The last property concerns the filter used in estimation. Given the data and a parameter value $\theta$, $\lambda_{i,t}(\theta)$ is computed by running \eqref{eq:model2} forward from a starting value $\lambda_{i,0}$, which is unknown. In the code we use the mean of the first twelve counts.
+
+\begin{lem}[Forgetting the starting value]\label{lem:filter}
+Let $\lambda_{i,t}(\theta)$ and $\tilde\lambda_{i,t}(\theta)$ be computed from the same data with starting values $\lambda_{i,0}$ and $\tilde\lambda_{i,0}$. If $|\beta_3|<1$, then $|\lambda_{i,t}(\theta)-\tilde\lambda_{i,t}(\theta)|\le|\beta_3|^t|\lambda_{i,0}-\tilde\lambda_{i,0}|$ for every $i$ and $t$.
+\end{lem}
+
+The proof is one line: the two recursions share the observed counts, and $s_c$ is 1-Lipschitz. The same argument applied to the derivative recursion \eqref{eq:score} below shows that the first derivatives also forget their start geometrically, so the choice of $\lambda_{i,0}$ changes the quasi-log-likelihood by a bounded amount and has no effect on the asymptotics.
+
+\subsection{Estimation and inference}\label{sec:est}
+
+Write $\theta=(\beta_1,\beta_2,\beta_3,\alpha_1,\dots,\alpha_N,\delta_1,\dots,\delta_N,\boldsymbol\gamma^\top)^\top$. We estimate $\theta$ by maximising the Poisson quasi-log-likelihood
+\[
+\ell_T(\theta)=\sum_{t=1}^{T}\sum_{i=1}^{N}\{Y_{i,t}\log\lambda_{i,t}(\theta)-\lambda_{i,t}(\theta)\}.
+\]
+The Poisson quasi-likelihood gives consistent estimates of the mean parameters whatever the conditional distribution, as long as the mean is correctly specified \citep{Ahmad2016, Christou2014}. Its score is $S_T(\theta)=\sum_t\sum_i(Y_{i,t}/\lambda_{i,t}-1)\,\partial\lambda_{i,t}/\partial\theta$, and the derivatives follow the recursion
+\begin{equation}\label{eq:score}
+\frac{\partial\lambda_{i,t}}{\partial\theta}=s_c'(\eta_{i,t})\Big(\boldsymbol{x}_{i,t}+\beta_3\frac{\partial\lambda_{i,t-1}}{\partial\theta}\Big),
+\end{equation}
+where $\boldsymbol x_{i,t}$ is the vector of regressors in \eqref{eq:model2}, with $\lambda_{i,t-1}$ as the regressor of $\beta_3$. We maximise $\ell_T$ with the L-BFGS-B algorithm and the analytic score, from three starting values in which each intercept is set so that the implied mean equals the state's sample mean. Given $\hat\theta$, the dispersion is estimated by solving the moment equation of \citet{Christou2014},
+\[
+\sum_{t=1}^T\sum_{i=1}^N\frac{\{Y_{i,t}-\hat\lambda_{i,t}\}^2}{\hat\lambda_{i,t}(1+\hat\lambda_{i,t}/\hat\phi)}=NT-p ,
+\]
+with $p$ the number of mean parameters. Standard errors come from the sandwich $\hat H^{-1}\hat B\hat H^{-1}$, with $\hat H=\sum_t\sum_i\hat\lambda_{i,t}^{-1}(\partial\hat\lambda_{i,t}/\partial\theta)(\partial\hat\lambda_{i,t}/\partial\theta)^\top$ and $\hat B=\sum_t\hat S_t\hat S_t^\top$, where $\hat S_t$ is the score of month $t$ summed over states. Summing over states before taking outer products allows for correlation between states within a month that the model does not capture.
+
+\begin{thm}[Asymptotics with fixed $N$]\label{thm:qmle}
+Suppose that (i) there are no trends, $\delta_i=0$, so that $\kappa_{i,t}=\alpha_i+\boldsymbol\gamma^\top\boldsymbol z_t$ with $\{\boldsymbol z_t\}$ strictly stationary, ergodic, bounded and exogenous; (ii) the true value $\theta_0$ is interior to a compact set $\Theta$ on which $\beta_1,\beta_2,\beta_3\ge0$ and $\beta_1+\beta_2+\beta_3\le\bar\rho<1$; (iii) $\rho_2(\theta_0)<1$; and (iv) the regressors $(1,Y_{i,t-1},(WY_{t-1})_i,\lambda_{i,t-1},\boldsymbol z_t)$ are not almost surely linearly dependent. Then, as $T\to\infty$, $\hat\theta\to\theta_0$ almost surely and $\sqrt{T}(\hat\theta-\theta_0)\to\mathrm{N}(0,H^{-1}BH^{-1})$, where $H$ and $B$ are the limits of $\hat H/T$ and $\hat B/T$.
+\end{thm}
+
+\begin{pf}
+We only sketch the argument. Proposition~\ref{prop:contraction} gives a stationary ergodic solution, and Proposition~\ref{prop:moments} with $r=2$ gives finite second moments. Under (i) and (ii), $\eta_{i,t}\ge\alpha_i+\boldsymbol\gamma^\top\boldsymbol z_t$ is bounded below, so $\lambda_{i,t}(\theta)$ is bounded away from zero on $\Theta$ and $\log\lambda_{i,t}$ is integrable. The ratios $\lambda_{i,t}^{-1}\partial\lambda_{i,t}/\partial\theta$ have finite second moments because the derivative recursion \eqref{eq:score} is linear in past counts with coefficient $\beta_3<1$. Lemma~\ref{lem:filter} removes the effect of the starting value. With these ingredients the argument of \citet{Ahmad2016} for Poisson QMLE of count time series, extended to a fixed number of nodes as in \citet{Armillotta2023}, gives consistency from (iv) and asymptotic normality from a martingale central limit theorem for $T^{-1/2}S_T(\theta_0)$.
+\end{pf}
+
+The theorem covers time-invariant intercepts. With the deterministic trends of \eqref{eq:model2}, the trend regressors $\tau_t=t/T$ fill $(0,1]$ more densely as $T$ grows, a setting known as infill asymptotics for the trend. A full proof for this case is beyond the scope of the paper; Proposition~\ref{prop:moments} supplies the uniform moment bounds such a proof would need, and the simulation study in Section~\ref{sec:sim} checks the behaviour of the estimator and its standard errors in exactly this setting.
+
+\subsection{Comparison models and forecast evaluation}\label{sec:fc}
+
+We compare the TSNB-NAR with five models fitted by the same code: the TSNB-NAR without the network term ($\beta_2=0$), without the feedback term ($\beta_3=0$), and with a common trend ($\delta_i=\delta$); a log-linear network autoregression in the spirit of \citet{Armillotta2024}, in which $\nu_{i,t}=\log\lambda_{i,t}$ follows \eqref{eq:model2} with $\log(1+Y)$ in place of $Y$ and $\nu_{i,t-1}$ in place of $\lambda_{i,t-1}$, with the same state intercepts, trends and covariates; and a static negative binomial regression with a log link and the same deterministic terms but no dynamics. All use a negative binomial distribution with $\phi$ from the moment equation. In-sample fit is compared by the Akaike and Bayesian information criteria computed from the negative binomial log-likelihood at the quasi-likelihood estimates.
+
+Forecasts are evaluated on the last \Hout{} months, December 2025 to November 2026. For each month in the hold-out, every model is re-estimated on all earlier months and used to forecast the next month, giving $N\times\Hout=\nForecast$ one-step predictive distributions per model. We report the mean logarithmic score $-\log p(y)$ and the mean ranked probability score \citep{Gneiting2007, Czado2009}, both lower for better forecasts, together with the mean absolute and root mean squared errors of the predictive mean and the coverage of 90\% prediction intervals. To compare two models we apply a Diebold-Mariano test \citep{Diebold1995} to the twelve monthly sums of log-score differences. Calibration is checked with non-randomised probability integral transform (PIT) histograms \citep{Czado2009}.
+
+For the fitted TSNB-NAR we also compute linearised spillover responses. Fix the link slopes at their values in the last sample month, $D=\mathrm{diag}\{s_c'(\hat\eta_{i,T})\}$. One extra event in state $j$ raises next month's means by $\boldsymbol r_1=D(\beta_1I+\beta_2W)\boldsymbol e_j$, and afterwards, with future counts replaced by their means, the response vector evolves as $\boldsymbol r_{h+1}=D\{(\beta_1+\beta_3)I+\beta_2W\}\boldsymbol r_h$. We sum the responses over twelve months and report the share of the total that falls outside state $j$.

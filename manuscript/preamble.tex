@@ -1,0 +1,110 @@
+%%----------		necessary package for this article  	----------%%	
+%% package for layout
+\usepackage[b5j,hmargin={1 in,0.6 in},vmargin={1 in,0.6 in}]{geometry}
+%\usepackage{showframe}
+%% 	package for font
+\usepackage{times}
+\usepackage[labelsep=space, labelfont=bf]{caption}
+%\usepackage{mathptmx}
+%% 	package for math & symbol & theorem
+\usepackage{amsmath,amssymb,amsthm,latexsym}
+\makeatletter	
+\g@addto@macro\th@definition{\thm@headpunct{}}
+\g@addto@macro\th@plain{\thm@headpunct{}}
+\g@addto@macro\th@remark{\thm@headpunct{}}
+%\let\@addpunct:\@gobble
+\makeatother
+%% 	package for input picture
+\usepackage{graphicx}
+%% 	package for setup section
+\usepackage{titlesec}
+\titleformat{\section}{\normalsize\bfseries}{\hspace{0mm} \thesection.}{10 pt}{}
+%% 	package for indent first paragraph
+\usepackage{indentfirst}
+\setlength{\parindent}{20 pt}
+%% 	package for spacing
+\usepackage{setspace}
+%\linespread{1.15}
+%% 	package for references
+\usepackage[round]{natbib}
+\setlength\bibhang{20pt}
+%% 	package for URL
+\usepackage{url}
+\urlstyle{same}
+\newcommand{\bibTitle}[1]{``#1''}
+%% 	package for Hyperlink
+\usepackage{hyperref}
+\hypersetup{pdfborder={0 0 0}}   
+
+%%----------		necessary commands for this article  	----------%%	
+%%----------		Only Editor		----------%%	
+%% input Month &  year & Vol (n0) & page for issue  	
+\providecommand{\publishedmonth}{Month}
+\providecommand{\publishedyear}{xxxx}
+\providecommand{\volno}{vol(no)}
+\providecommand{\pages}{page.}
+
+%% input received &  revised & accepted  
+\providecommand{\received}{Day Month Year}
+\providecommand{\revised}{Day Month Year}
+\providecommand{\accepted}{Day Month Year}
+
+%%----------		Start No Change	1	----------%%
+\providecommand{\Abstract}[1]{\noindent\textbf{Abstract} \\ #1}
+\providecommand{\titlepaper}[1]{\begin{spacing}{1.15}\noindent\bf\Large#1\end{spacing}}
+\providecommand{\keywords}[1]{\noindent\rule{0.3 \textwidth}{1 pt }\newline \textbf{Keywords:} #1}
+\providecommand{\logothailstat}{ 	%%
+%%--------------------------------------------------
+\setlength{\unitlength}{1cm}
+\begin{picture}(0,0)
+%% Logo of Thailand Statistician 
+\put(2,-0.1){Thailand Statistician}
+\put(2,-0.6){\publishedmonth \ \publishedyear; \volno:  \pages}
+\put(2,-1.1){http://statassoc.or.th}
+\put(2,-1.6){Contributed paper}
+%% 
+\put(-0.5,-1.75){\includegraphics[scale=0.5]{thailstatlogo}}
+\end{picture}
+%%--------------------------------------------------
+} 	%%
+%%----------		End No Change	1	----------%%
+
+%%	input page number
+\pagenumbering{arabic} 
+\setcounter{page}{1} 
+
+
+%%----------		Theorem Environments	----------%%
+\theoremstyle{definition}
+\newtheorem{defn}{Definition}%[section]
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}{Lemma}
+\newtheorem{cor}{Corollary}
+\newtheorem{prop}{Proposition}
+\newtheorem{exam}{Example}
+\newtheorem{rem}{Remark}
+
+%%
+\numberwithin{equation}{section} 
+
+%%
+\newenvironment{pf}
+    {{\noindent  \textrm{\textbf{Proof:}}}~~}
+
+%%
+
+%%----------		package for author  	----------%%	
+\usepackage{mathrsfs} 	%%	Math. Character:	\mathscr{}
+\usepackage{booktabs}
+
+%%----------		commands for this author  	----------%%	
+\newcommand{\R}{\ensuremath{\mathbb{R}}}		
+\newcommand{\N}{\ensuremath{\mathbb{N}}}
+\DeclareMathOperator{\arcsec}{\arcsec\,}
+\newcommand{\p}{\partial}
+\newcommand{\set}[1]{\left\{#1\right\}}
+\newcommand{\abs}[1]{\left\vert#1\right\vert}
+\newcommand{\norm}[1]{\left\Vert#1\right\Vert}
+\newcommand{\otoprule}{\midrule[\heavyrulewidth]}
+\emergencystretch=1.5em	%% lets TeX break long lines without overfull boxes
+\raggedbottom	%% keeps section spacing even when a float moves to the next page
