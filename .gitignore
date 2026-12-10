@@ -1,0 +1,6 @@
+__pycache__/
+*.aux
+*.log
+*.out
+data/raw/acled_*.csv
+output/app_arrays.npz
